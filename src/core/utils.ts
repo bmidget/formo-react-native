@@ -119,6 +119,8 @@ export function deepEqual(a: unknown, b: unknown): boolean {
     const kb = Object.keys(b)
     return ka.length === kb.length && ka.every((k) => deepEqual(a[k], b[k]))
   }
+  // Rules often carry regexes: the same pattern and flags are equal
+  if (a instanceof RegExp && b instanceof RegExp) return String(a) === String(b)
   return false
 }
 
@@ -159,4 +161,42 @@ function formatParam(value: unknown): string {
   if (value === null || value === undefined) return ''
   if (typeof value === 'object') return ''
   return String(value)
+}
+
+/**
+ * Immutable write: a copy of `obj` with `value` at `path`. Only the objects /
+ * arrays along the path are copied — everything else keeps its identity, so
+ * snapshots of untouched fields stay equal.
+ */
+export function setIn<T>(obj: T, path: string | Array<string | number>, value: unknown): T {
+  const segments = toSegments(path)
+  if (!segments.length) return value as T
+  const write = (current: any, i: number): any => {
+    const seg = segments[i]
+    const copy: any = Array.isArray(current) ? current.slice() : isPlainObject(current) ? { ...current } : typeof seg === 'number' ? [] : {}
+    copy[seg as any] = i === segments.length - 1 ? value : write(current?.[seg as any], i + 1)
+    return copy
+  }
+  return write(obj, 0)
+}
+
+/** Equal for re-render purposes: the same value, or arrays with the same items (checkbox lists) */
+export function sameLeafValue(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => Object.is(v, b[i]))
+}
+
+/** `a.b[2].c` → `['a.b[2]', 'a.b', 'a', '']` — every group above a path, nearest first */
+export function ancestorPaths(path: string): string[] {
+  const segments = toSegments(path)
+  const out: string[] = []
+  let acc = ''
+  const prefixes: string[] = []
+  for (const seg of segments.slice(0, -1)) {
+    acc = joinPath(acc, seg)
+    prefixes.push(acc)
+  }
+  for (let i = prefixes.length - 1; i >= 0; i--) out.push(prefixes[i])
+  if (path !== '') out.push('')
+  return out
 }

@@ -3,6 +3,11 @@ import { Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'r
 import BuilderExample from './examples/BuilderExample'
 import FromModelExample from './examples/FromModelExample'
 import CustomLayoutExample from './examples/CustomLayoutExample'
+import ChoicesExample from './examples/ChoicesExample'
+import ChecklistExample from './examples/ChecklistExample'
+import SubformsExample from './examples/SubformsExample'
+import BlueprintsExample from './examples/BlueprintsExample'
+import PerformanceExample from './examples/PerformanceExample'
 
 type Scheme = 'light' | 'dark'
 
@@ -11,7 +16,7 @@ export default function App() {
   const [override, setOverride] = useState<Scheme | null>(null)
   const scheme: Scheme = override ?? (systemScheme === 'dark' ? 'dark' : 'light')
   const dark = scheme === 'dark'
-  const [tab, setTab] = useState<'builder' | 'model' | 'custom'>('builder')
+  const [tab, setTab] = useState<'builder' | 'choices' | 'checklists' | 'subforms' | 'blueprints' | 'performance' | 'model' | 'custom'>('builder')
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -43,6 +48,11 @@ export default function App() {
         {(
           [
             ['builder', 'Builder'],
+            ['choices', 'Choices'],
+            ['checklists', 'Checklists'],
+            ['subforms', 'Subforms'],
+            ['blueprints', 'Blueprints'],
+            ['performance', 'Performance'],
             ['model', 'From Model'],
             ['custom', 'Custom Layout'],
           ] as const
@@ -73,6 +83,11 @@ export default function App() {
       </View>
 
       {tab === 'builder' ? <BuilderExample colorScheme={scheme} /> : null}
+      {tab === 'choices' ? <ChoicesExample colorScheme={scheme} /> : null}
+      {tab === 'checklists' ? <ChecklistExample colorScheme={scheme} /> : null}
+      {tab === 'subforms' ? <SubformsExample colorScheme={scheme} /> : null}
+      {tab === 'blueprints' ? <BlueprintsExample colorScheme={scheme} /> : null}
+      {tab === 'performance' ? <PerformanceExample colorScheme={scheme} /> : null}
       {tab === 'model' ? <FromModelExample colorScheme={scheme} /> : null}
       {tab === 'custom' ? <CustomLayoutExample colorScheme={scheme} /> : null}
     </ScrollView>
@@ -132,6 +147,7 @@ const styles = StyleSheet.create({
   },
   tabs: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
     marginBottom: 16,
   },

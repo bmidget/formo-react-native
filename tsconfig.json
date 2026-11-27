@@ -15,5 +15,5 @@
       "formo-react-native/schema": ["./src/schema/index.ts"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "playground/**/*.ts", "playground/**/*.tsx", "tests/**/*.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "playground/**/*.ts", "playground/**/*.tsx", "tests/**/*.ts", "tests/**/*.tsx"]
 }

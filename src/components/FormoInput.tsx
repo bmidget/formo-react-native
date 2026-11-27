@@ -1,23 +1,29 @@
-import React from 'react'
+import React, { memo } from 'react'
 import { TextInput, StyleSheet, type TextInputProps } from 'react-native'
 import type { FormoFieldHandle } from '../types'
+import { accessibleLabel } from '../core/normalize'
+import { useFormoField } from '../hooks/subscriptions'
 import { useFormoColorScheme } from './FormoContext'
+import { formoTestID } from './ids'
 
 export interface FormoInputProps extends Omit<TextInputProps, 'value' | 'onChangeText'> {
   field: FormoFieldHandle
 }
 
-export function FormoInput({ field, style, placeholderTextColor, ...rest }: FormoInputProps) {
+function FormoInputView({ field: handle, style, placeholderTextColor, ...rest }: FormoInputProps) {
+  const field = useFormoField(handle)
   const { node } = field
   const dark = useFormoColorScheme() === 'dark'
 
   return (
     <TextInput
+      testID={formoTestID(field)}
       value={field.value == null ? '' : String(field.value)}
       onChangeText={(text) => field.setValue(text)}
       onBlur={() => field.setBlur()}
       editable={field.editable && !field.disabled}
       placeholder={node.placeholder}
+      aria-label={accessibleLabel(node)}
       placeholderTextColor={placeholderTextColor ?? (dark ? '#6b7280' : '#9ca3af')}
       secureTextEntry={node.type === 'password'}
       keyboardType={
@@ -58,3 +64,6 @@ const styles = StyleSheet.create({
     borderColor: '#ef4444',
   },
 })
+
+/** Subscribes to its field: re-renders only when that field changes */
+export const FormoInput = memo(FormoInputView)

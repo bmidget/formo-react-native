@@ -50,6 +50,9 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
+      { text: 'Choices', link: '/guide/choices' },
+      { text: 'Subforms', link: '/guide/subforms' },
+      { text: 'Performance', link: '/guide/performance' },
       { text: 'From Models', link: '/guide/from-models' },
       { text: 'Custom Layout', link: '/guide/custom-layout' },
     ],
@@ -58,6 +61,9 @@ export default defineConfig({
         text: 'Guide',
         items: [
           { text: 'Getting Started', link: '/guide/getting-started' },
+          { text: 'Choices, Read-only & Checklists', link: '/guide/choices' },
+          { text: 'Subforms & Blueprints', link: '/guide/subforms' },
+          { text: 'Performance & Reactivity', link: '/guide/performance' },
           { text: 'Forms from Models', link: '/guide/from-models' },
           { text: 'Custom Field Layout', link: '/guide/custom-layout' },
         ],

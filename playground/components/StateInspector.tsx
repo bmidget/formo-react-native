@@ -1,15 +1,20 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import type { FormoController } from 'formo-react-native'
+import { useFormoState, type FormoController } from 'formo-react-native'
 
+/**
+ * A debug panel: it subscribes to the whole state (`(s) => s`), so it re-renders on
+ * every change — the form's fields don't. Select only what you show in real screens.
+ */
 export function StateInspector({ form, dark = false }: { form: FormoController; dark?: boolean }) {
+  const state = useFormoState(form, (s) => s)
   return (
     <View style={[styles.debug, dark && styles.debugDark]}>
       <Text style={[styles.debugTitle, dark && styles.textDark]}>Live State</Text>
-      <Text style={[styles.debugText, dark && styles.debugTextDark]}>dirty: {String(form.dirty)}</Text>
-      <Text style={[styles.debugText, dark && styles.debugTextDark]}>values: {JSON.stringify(form.values)}</Text>
-      <Text style={[styles.debugText, dark && styles.debugTextDark]}>errors: {JSON.stringify(form.errors)}</Text>
-      <Text style={[styles.debugText, dark && styles.debugTextDark]}>outcome: {JSON.stringify(form.outcome)}</Text>
+      <Text style={[styles.debugText, dark && styles.debugTextDark]}>dirty: {String(state.dirty)}</Text>
+      <Text style={[styles.debugText, dark && styles.debugTextDark]}>values: {JSON.stringify(state.values)}</Text>
+      <Text style={[styles.debugText, dark && styles.debugTextDark]}>errors: {JSON.stringify(state.errors)}</Text>
+      <Text style={[styles.debugText, dark && styles.debugTextDark]}>outcome: {JSON.stringify(state.outcome)}</Text>
     </View>
   )
 }
