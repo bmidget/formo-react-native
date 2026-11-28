@@ -55,6 +55,14 @@ export default defineConfig({
       { text: 'Performance', link: '/guide/performance' },
       { text: 'From Models', link: '/guide/from-models' },
       { text: 'Custom Layout', link: '/guide/custom-layout' },
+      {
+        text: 'Formo',
+        items: [
+          { text: 'Formo Hub', link: 'https://bmidget.github.io/formo/' },
+          { text: 'formo-vue', link: 'https://bmidget.github.io/formo-vue/' },
+          { text: 'formo-react', link: 'https://bmidget.github.io/formo-react/' },
+        ],
+      },
     ],
     sidebar: [
       {
@@ -66,6 +74,14 @@ export default defineConfig({
           { text: 'Performance & Reactivity', link: '/guide/performance' },
           { text: 'Forms from Models', link: '/guide/from-models' },
           { text: 'Custom Field Layout', link: '/guide/custom-layout' },
+        ],
+      },
+      {
+        text: 'Formo Ecosystem',
+        items: [
+          { text: 'Formo Hub', link: 'https://bmidget.github.io/formo/' },
+          { text: 'formo-vue', link: 'https://bmidget.github.io/formo-vue/' },
+          { text: 'formo-react', link: 'https://bmidget.github.io/formo-react/' },
         ],
       },
     ],
