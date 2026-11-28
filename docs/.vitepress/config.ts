@@ -7,6 +7,13 @@ import { createMarkdownRenderer, defineConfig, type Plugin } from 'vitepress'
 const rootDir = fileURLToPath(new URL('../..', import.meta.url))
 const examplesDir = join(rootDir, 'playground/examples')
 
+const isDev = !process.argv.includes('build') && process.env.NODE_ENV !== 'production'
+const urls = {
+  hub: isDev ? 'http://formo.localhost:5170/' : 'https://bmidget.github.io/formo/',
+  vue: isDev ? 'http://vue.formo.localhost:5171/' : 'https://bmidget.github.io/formo-vue/',
+  react: isDev ? 'http://react.formo.localhost:5172/' : 'https://bmidget.github.io/formo-react/',
+}
+
 const VIRTUAL_ID = 'virtual:formo-rn-demos'
 const RESOLVED_VIRTUAL_ID = `\0${VIRTUAL_ID}`
 
@@ -58,9 +65,9 @@ export default defineConfig({
       {
         text: 'Formo',
         items: [
-          { text: 'Formo Hub', link: 'https://bmidget.github.io/formo/' },
-          { text: 'formo-vue', link: 'https://bmidget.github.io/formo-vue/' },
-          { text: 'formo-react', link: 'https://bmidget.github.io/formo-react/' },
+          { text: 'Formo Hub', link: urls.hub },
+          { text: 'formo-vue', link: urls.vue },
+          { text: 'formo-react', link: urls.react },
         ],
       },
     ],
@@ -79,15 +86,21 @@ export default defineConfig({
       {
         text: 'Formo Ecosystem',
         items: [
-          { text: 'Formo Hub', link: 'https://bmidget.github.io/formo/' },
-          { text: 'formo-vue', link: 'https://bmidget.github.io/formo-vue/' },
-          { text: 'formo-react', link: 'https://bmidget.github.io/formo-react/' },
+          { text: 'Formo Hub', link: urls.hub },
+          { text: 'formo-vue', link: urls.vue },
+          { text: 'formo-react', link: urls.react },
         ],
       },
     ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/bmidget/formo-react-native' }],
   },
   vite: {
+    server: {
+      host: 'react-native.formo.localhost',
+      port: 5173,
+      strictPort: true,
+      allowedHosts: true,
+    },
     plugins: [react(), formoRnDemoPlugin()],
     resolve: {
       alias: {
