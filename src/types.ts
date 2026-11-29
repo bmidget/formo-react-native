@@ -434,6 +434,8 @@ export interface FormoController {
   val: (path: string, value?: unknown) => any
   load: (values: Record<string, any>) => void
   reset: (values?: Record<string, any>) => void
+  /** Return a nested object containing only fields whose current value differs from the baseline */
+  getDirty: () => Record<string, unknown>
   /**
    * Set errors, by path — server keys work too (`phones.0.number`), and nested
    * objects (`{ address: { zip: '…', ':self': '…' } }`)

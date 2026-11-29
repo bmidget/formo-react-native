@@ -40,6 +40,7 @@ import {
   deepClone,
   deepEqual,
   deepMerge,
+  diffDirty,
   getPath,
   humanize,
   interpolate,
@@ -425,6 +426,10 @@ export class FormoStore {
     this.touched = {}
     // Like formo-vue: the given values over the initial ones (a partial reset keeps the other fields' initial values)
     this.replaceValues(next ? fitValues(this.root, deepMerge(deepClone(this.baseline), deepClone(next)), this.config) : deepClone(this.baseline))
+  }
+
+  getDirty(): Record<string, unknown> {
+    return diffDirty(this.values, this.baseline)
   }
 
   touch(path: string) {
@@ -912,6 +917,7 @@ function createController(store: FormoStore): FormoController {
     val,
     load: (values) => store.load(values),
     reset: (values) => store.reset(values),
+    getDirty: () => store.getDirty(),
     setErrors: (errors) => store.setErrors(errors),
     validate: () => store.validate(),
     submit: (handler) => store.submit(handler),

@@ -198,6 +198,7 @@ describe('shapes', () => {
       'errors',
       'field',
       'fields',
+      'getDirty',
       'load',
       'outcome',
       'reset',

@@ -12,6 +12,7 @@ export function StateInspector({ form, dark = false }: { form: FormoController; 
     <View style={[styles.debug, dark && styles.debugDark]}>
       <Text style={[styles.debugTitle, dark && styles.textDark]}>Live State</Text>
       <Text style={[styles.debugText, dark && styles.debugTextDark]}>dirty: {String(state.dirty)}</Text>
+      <Text style={[styles.debugText, dark && styles.debugTextDark]}>getDirty(): {JSON.stringify(form.getDirty())}</Text>
       <Text style={[styles.debugText, dark && styles.debugTextDark]}>values: {JSON.stringify(state.values)}</Text>
       <Text style={[styles.debugText, dark && styles.debugTextDark]}>errors: {JSON.stringify(state.errors)}</Text>
       <Text style={[styles.debugText, dark && styles.debugTextDark]}>outcome: {JSON.stringify(state.outcome)}</Text>

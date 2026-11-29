@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { Formo } from '../src/core/builder'
 import { buildInitialValues, normalize } from '../src/core/normalize'
 import { validateField } from '../src/core/rules'
+import { FormoStore } from '../src/core/store'
 
 describe('Formo core (React Native port)', () => {
   it('builds a form with fluent .add() and nested groups', () => {
@@ -61,5 +62,40 @@ describe('Formo core (React Native port)', () => {
 
     expect(await validateField(ageNode, '15', {}, 'age')).toContain('at least 18')
     expect(await validateField(ageNode, '21', {}, 'age')).toBeUndefined()
+  })
+
+  it('form.getDirty() returns only fields differing from the baseline', () => {
+    const store = new FormoStore({
+      alias: 'profile',
+      fields: {
+        name: { val: 'Ada' },
+        email: { val: 'ada@example.com' },
+        address: { fields: { street: { val: '221B Baker St' }, city: { val: 'London' } } },
+        phones: { blueprint: true, fields: { number: {} }, pad: [{ number: '555-0100' }] },
+      },
+    })
+    const form = store.controller
+
+    expect(form.dirty).toBe(false)
+    expect(form.getDirty()).toEqual({})
+
+    form.val('email', 'ada@lovelace.dev')
+    form.val('address.city', 'Oxford')
+    form.val('phones[0].number', '555-0199')
+    expect(form.getDirty()).toEqual({
+      email: 'ada@lovelace.dev',
+      address: { city: 'Oxford' },
+      phones: [{ number: '555-0199' }],
+    })
+
+    form.val('email', 'ada@example.com')
+    expect(form.getDirty()).toEqual({
+      address: { city: 'Oxford' },
+      phones: [{ number: '555-0199' }],
+    })
+
+    form.reset()
+    expect(form.dirty).toBe(false)
+    expect(form.getDirty()).toEqual({})
   })
 })
