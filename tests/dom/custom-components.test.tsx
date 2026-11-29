@@ -11,6 +11,7 @@ import {
   FormoProvider,
   FormoRest,
   defineControl,
+  defineTheme,
   useFormo,
   type FormoFieldViewProps,
 } from '../../src/index'
@@ -118,5 +119,22 @@ describe('custom components, slots, views, and FormoRest', () => {
     expect(document.querySelector('[data-testid="card-view-bio"]')).not.toBeNull()
     // `email` was placed manually, so it must only appear once (inside custom-email-layout)
     expect(document.querySelectorAll('[data-testid="profile-email"]')).toHaveLength(1)
+  })
+
+  it('supports defineTheme() for bundling custom views and driver components', async () => {
+    const cardTheme = defineTheme({
+      views: { field: CardFieldView },
+      components: {
+        slider: defineControl({
+          component: WeirdSlider,
+          model: { prop: 'current', event: 'onPick' },
+        }),
+      },
+    })
+
+    const def = Formo.form('themed').add('budget', { component: 'slider', val: 15 })
+    await render(<FormoForm form={def} theme={cardTheme} />)
+    expect(document.querySelector('[data-testid="card-view-budget"]')).not.toBeNull()
+    expect(document.querySelector('[data-testid="weird-slider"]')?.textContent).toBe('val:15')
   })
 })

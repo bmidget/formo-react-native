@@ -50,6 +50,7 @@ export { FormoStore, type FormoState, type FormoStoreOptions } from './core/stor
 export { FormoContext, useFormoContext, useFormoColorScheme, useFormoOptions } from './components/FormoContext'
 export { FormoProvider, type FormoProviderProps } from './components/FormoProvider'
 export { defineControl, isControl, type ControlInput } from './core/controls'
+export { defineTheme, type ThemeInput } from './core/theme'
 export { FormoForm, type FormoFormProps } from './components/FormoForm'
 export { FormoField, FormoFieldControl, FormoReadOnly, type FormoFieldProps } from './components/FormoField'
 export { FormoLabel, type FormoLabelProps } from './components/FormoLabel'

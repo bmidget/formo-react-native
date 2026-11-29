@@ -7,6 +7,7 @@ import type {
   FormoDefinition,
   FormoFieldHandle,
   FormoFieldSlots,
+  FormoTheme,
   FormoViews,
 } from '../types'
 import { useFormo, type UseFormoOptions } from '../hooks/useFormo'
@@ -30,6 +31,8 @@ export interface FormoFormProps extends ViewProps {
    * With a controller, pass them to `useFormo(def, { config })` instead.
    */
   config?: FormoConfig
+  /** Reusable theme bundle from `defineTheme()` */
+  theme?: FormoTheme
   /** Override controls (`input`, `input|email`, `switch`, or named components) for this form */
   components?: Record<string, ComponentRef>
   /** Override view components (`field`, `label`, `help`, `checklist`, `errors`) for this form */
@@ -63,6 +66,7 @@ function FormoFormBody({ form, children }: { form: FormoController; children?: R
 
 function FormoFormProviders({
   controller,
+  theme,
   components,
   views,
   slots,
@@ -70,6 +74,7 @@ function FormoFormProviders({
   ...rest
 }: {
   controller: FormoController
+  theme?: FormoTheme
   components?: Record<string, ComponentRef>
   views?: FormoViews
   slots?: Record<string, FormoFieldSlots | ((field: FormoFieldHandle) => React.ReactNode)>
@@ -78,11 +83,11 @@ function FormoFormProviders({
   const parentOptions = useFormoOptions()
   const mergedOptions = useMemo(
     () => ({
-      components: { ...parentOptions.components, ...components },
-      views: { ...parentOptions.views, ...views },
+      components: { ...parentOptions.components, ...theme?.components, ...components },
+      views: { ...parentOptions.views, ...theme?.views, ...views },
       slots: { ...parentOptions.slots, ...slots },
     }),
-    [parentOptions, components, views, slots],
+    [parentOptions, theme, components, views, slots],
   )
 
   const trackerRef = useRef<{
@@ -139,6 +144,7 @@ function FormoFormProviders({
 function FormoFormWithDef({
   definition,
   options,
+  theme,
   components,
   views,
   slots,
@@ -147,6 +153,7 @@ function FormoFormWithDef({
 }: {
   definition: FormoDefinition
   options?: UseFormoOptions
+  theme?: FormoTheme
   components?: Record<string, ComponentRef>
   views?: FormoViews
   slots?: Record<string, FormoFieldSlots | ((field: FormoFieldHandle) => React.ReactNode)>
@@ -154,7 +161,7 @@ function FormoFormWithDef({
 } & ViewProps) {
   const controller = useFormo(definition, options)
   return (
-    <FormoFormProviders controller={controller} components={components} views={views} slots={slots} {...rest}>
+    <FormoFormProviders controller={controller} theme={theme} components={components} views={views} slots={slots} {...rest}>
       {children}
     </FormoFormProviders>
   )
@@ -164,6 +171,7 @@ export function FormoForm({
   form,
   options,
   config,
+  theme,
   components,
   views,
   slots,
@@ -180,6 +188,7 @@ export function FormoForm({
         <FormoFormWithDef
           definition={form}
           options={config ? { ...options, config: { ...config, ...options?.config } } : options}
+          theme={theme}
           components={components}
           views={views}
           slots={slots}
@@ -193,7 +202,7 @@ export function FormoForm({
 
   return (
     <FormoColorSchemeContext.Provider value={scheme}>
-      <FormoFormProviders controller={form} components={components} views={views} slots={slots} {...rest}>
+      <FormoFormProviders controller={form} theme={theme} components={components} views={views} slots={slots} {...rest}>
         {children}
       </FormoFormProviders>
     </FormoColorSchemeContext.Provider>

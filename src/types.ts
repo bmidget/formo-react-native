@@ -186,6 +186,12 @@ export interface FormoViews {
   errors?: ComponentType<{ field?: FormoFieldHandle }>
 }
 
+export interface FormoTheme {
+  __formoTheme: true
+  views: FormoViews
+  components: Record<string, ComponentRef>
+}
+
 export interface FieldDef {
   alias?: string | number
   /** `input`, `input|email`, `textarea`, `select`, `checkbox`, `checkboxes`, `radios`, `switch`, `button`, `group`, `form` */

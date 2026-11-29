@@ -52,6 +52,7 @@ describe('exports', () => {
       'defaultPolicy',
       'defaultValueFor',
       'defineControl',
+      'defineTheme',
       'displayValue',
       'evaluateChecklist',
       'findModelField',
