@@ -1,7 +1,7 @@
 {
   "name": "formo-react-native",
-  "version": "0.1.0",
-  "description": "Formo \u2014 forms as objects \u2014 rough React Native port of formo-vue.",
+  "version": "0.2.0",
+  "description": "Formo — forms as objects — for React Native.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -11,6 +11,17 @@
   "bugs": {
     "url": "https://github.com/bmidget/formo-react-native/issues"
   },
+  "keywords": [
+    "react-native",
+    "expo",
+    "forms",
+    "formo",
+    "validation",
+    "zod",
+    "laravel",
+    "json-schema",
+    "typescript"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -24,6 +35,10 @@
       "import": "./dist/schema/index.js"
     }
   },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
   "scripts": {
     "dev": "vite",
     "docs:dev": "vitepress dev docs",
@@ -37,7 +52,8 @@
     "test:deep": "FORMO_SEEDS=200 vitest run --project unit --project dom",
     "test:watch": "vitest",
     "check": "bun run typecheck && bun run test",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "prepublishOnly": "bun run check && bun run build"
   },
   "peerDependencies": {
     "react": ">=18.0.0",
