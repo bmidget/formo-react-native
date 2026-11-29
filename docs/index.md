@@ -10,8 +10,8 @@ hero:
       text: Getting Started
       link: /guide/getting-started
     - theme: alt
-      text: Live Model Demo
-      link: /guide/from-models
+      text: Interactive Playground
+      link: /playground
     - theme: alt
       text: GitHub
       link: https://github.com/bmidget/formo-react-native

@@ -57,11 +57,7 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
-      { text: 'Choices', link: '/guide/choices' },
-      { text: 'Subforms', link: '/guide/subforms' },
-      { text: 'Performance', link: '/guide/performance' },
-      { text: 'From Models', link: '/guide/from-models' },
-      { text: 'Custom Layout', link: '/guide/custom-layout' },
+      { text: 'Playground', link: '/playground' },
       {
         text: 'Formo',
         items: [
@@ -83,6 +79,10 @@ export default defineConfig({
           { text: 'Custom Field Layout', link: '/guide/custom-layout' },
           { text: 'Custom Components & Slots', link: '/guide/custom-components' },
         ],
+      },
+      {
+        text: 'Interactive Playground',
+        items: [{ text: 'All 9 Examples', link: '/playground' }],
       },
       {
         text: 'Formo Ecosystem',
