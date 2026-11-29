@@ -9,6 +9,7 @@ import SubformsExample from './examples/SubformsExample'
 import BlueprintsExample from './examples/BlueprintsExample'
 import PerformanceExample from './examples/PerformanceExample'
 import CustomComponentsExample from './examples/CustomComponentsExample'
+import ThemingExample from './examples/ThemingExample'
 import { suppressAutofill } from './disableAutofill'
 
 type Scheme = 'light' | 'dark'
@@ -18,7 +19,7 @@ export default function App() {
   const [override, setOverride] = useState<Scheme | null>(null)
   const scheme: Scheme = override ?? (systemScheme === 'dark' ? 'dark' : 'light')
   const dark = scheme === 'dark'
-  const [tab, setTab] = useState<'builder' | 'choices' | 'checklists' | 'subforms' | 'blueprints' | 'performance' | 'model' | 'custom' | 'components'>('builder')
+  const [tab, setTab] = useState<'builder' | 'choices' | 'checklists' | 'subforms' | 'blueprints' | 'performance' | 'model' | 'custom' | 'components' | 'theming'>('builder')
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -59,6 +60,7 @@ export default function App() {
             ['model', 'From Model'],
             ['custom', 'Custom Layout'],
             ['components', 'Custom Components'],
+            ['theming', 'Theming'],
           ] as const
         ).map(([id, label]) => {
           const active = tab === id
@@ -95,6 +97,7 @@ export default function App() {
       {tab === 'model' ? <FromModelExample colorScheme={scheme} /> : null}
       {tab === 'custom' ? <CustomLayoutExample colorScheme={scheme} /> : null}
       {tab === 'components' ? <CustomComponentsExample colorScheme={scheme} /> : null}
+      {tab === 'theming' ? <ThemingExample colorScheme={scheme} /> : null}
     </ScrollView>
   )
 }

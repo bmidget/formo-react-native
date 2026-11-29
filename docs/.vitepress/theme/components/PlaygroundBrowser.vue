@@ -9,6 +9,7 @@ const examples = [
   { id: 'SubformsExample', label: 'Subforms' },
   { id: 'BlueprintsExample', label: 'Blueprints' },
   { id: 'CustomComponentsExample', label: 'Custom Components & Slots' },
+  { id: 'ThemingExample', label: 'Theming (RN Reusables & Paper)' },
   { id: 'CustomLayoutExample', label: 'Custom Layout' },
   { id: 'FromModelExample', label: 'Forms from Models' },
   { id: 'PerformanceExample', label: 'Performance' },

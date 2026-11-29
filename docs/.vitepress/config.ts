@@ -78,11 +78,12 @@ export default defineConfig({
           { text: 'Forms from Models', link: '/guide/from-models' },
           { text: 'Custom Field Layout', link: '/guide/custom-layout' },
           { text: 'Custom Components & Slots', link: '/guide/custom-components' },
+          { text: 'Theming & UI Libraries', link: '/guide/theming' },
         ],
       },
       {
         text: 'Interactive Playground',
-        items: [{ text: 'All 9 Examples', link: '/playground' }],
+        items: [{ text: 'All 10 Examples', link: '/playground' }],
       },
       {
         text: 'Formo Ecosystem',
