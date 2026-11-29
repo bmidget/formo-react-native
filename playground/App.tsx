@@ -8,6 +8,7 @@ import ChecklistExample from './examples/ChecklistExample'
 import SubformsExample from './examples/SubformsExample'
 import BlueprintsExample from './examples/BlueprintsExample'
 import PerformanceExample from './examples/PerformanceExample'
+import { suppressAutofill } from './disableAutofill'
 
 type Scheme = 'light' | 'dark'
 
@@ -22,6 +23,7 @@ export default function App() {
     if (typeof document !== 'undefined') {
       document.body.style.backgroundColor = dark ? '#0b0f19' : '#f9fafb'
       document.documentElement.style.colorScheme = scheme
+      return suppressAutofill(document.body)
     }
   }, [dark, scheme])
 

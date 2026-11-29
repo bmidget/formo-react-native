@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useData } from 'vitepress'
 import { demos } from 'virtual:formo-rn-demos'
+import { suppressAutofill } from '../../../../playground/disableAutofill'
 
 const props = defineProps<{ name: string }>()
 const { isDark } = useData()
@@ -19,6 +20,7 @@ const entry = computed(() => {
 let reactRoot: { render: (el: any) => void; unmount: () => void } | null = null
 let loadedComp: any = null
 let ReactMod: any = null
+let stopAutofill: (() => void) | undefined
 
 async function renderDemo() {
   if (!mountEl.value || !entry.value) return
@@ -40,6 +42,7 @@ async function renderDemo() {
 }
 
 onMounted(() => {
+  if (mountEl.value) stopAutofill = suppressAutofill(mountEl.value)
   void renderDemo()
 })
 
@@ -50,6 +53,7 @@ watch(isDark, () => {
 })
 
 onBeforeUnmount(() => {
+  stopAutofill?.()
   reactRoot?.unmount()
   reactRoot = null
 })
