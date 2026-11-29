@@ -81,6 +81,7 @@ export default defineConfig({
           { text: 'Performance & Reactivity', link: '/guide/performance' },
           { text: 'Forms from Models', link: '/guide/from-models' },
           { text: 'Custom Field Layout', link: '/guide/custom-layout' },
+          { text: 'Custom Components & Slots', link: '/guide/custom-components' },
         ],
       },
       {

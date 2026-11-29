@@ -114,6 +114,9 @@ function normalizeNode(def: FieldDef, fallbackDriver = 'input', nested = true): 
     removeLabel: def.removeLabel,
     rowLabel: def.rowLabel,
     component: def.component,
+    props: def.props,
+    model: def.model,
+    view: def.view,
     attr: { ...(def.attr ?? {}) },
     raw: def,
   }

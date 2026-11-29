@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import type { StandardSchemaLike } from './schema/spec'
 import type { FormoStore } from './core/store'
 
@@ -141,6 +141,51 @@ export type FormoControlComponent<P = any> = ComponentType<P> & {
   readOnly?: ComponentType<FormoReadOnlyProps>
 }
 
+export interface ControlModel {
+  prop?: string
+  event?: string
+  get?: (value: unknown) => unknown
+  set?: (value: unknown) => unknown
+}
+
+export interface FormoControl {
+  __formoControl: true
+  component: ComponentRef
+  props?: (field: FormoFieldHandle) => Record<string, unknown>
+  model?: ControlModel
+}
+
+export type ComponentRef = FormoControlComponent | FormoControl | string
+
+export type FormoSlotFn = ReactNode | ((field: FormoFieldHandle) => ReactNode)
+
+export interface FormoFieldSlots {
+  label?: FormoSlotFn
+  input?: FormoSlotFn
+  help?: FormoSlotFn
+  checklist?: FormoSlotFn
+  errors?: FormoSlotFn
+}
+
+export interface FormoFieldViewProps {
+  formo: FormoFieldHandle
+  slots: {
+    label: ReactNode
+    input: ReactNode
+    help: ReactNode
+    checklist: ReactNode
+    errors: ReactNode
+  }
+}
+
+export interface FormoViews {
+  field?: ComponentType<FormoFieldViewProps>
+  label?: ComponentType<{ field?: FormoFieldHandle }>
+  help?: ComponentType<{ field?: FormoFieldHandle }>
+  checklist?: ComponentType<{ field?: FormoFieldHandle }>
+  errors?: ComponentType<{ field?: FormoFieldHandle }>
+}
+
 export interface FieldDef {
   alias?: string | number
   /** `input`, `input|email`, `textarea`, `select`, `checkbox`, `checkboxes`, `radios`, `switch`, `button`, `group`, `form` */
@@ -196,7 +241,10 @@ export interface FieldDef {
   removeLabel?: string
   /** Blueprints: each row's heading — `:index` (from 1) and `:label` placeholders (default ":label #:index") */
   rowLabel?: string
-  component?: FormoControlComponent
+  component?: ComponentRef
+  props?: Record<string, unknown>
+  model?: ControlModel
+  view?: ComponentType<FormoFieldViewProps> | string
   /** Control attributes (`multiple` on a select, `type: 'submit'` on a button…) */
   attr?: Record<string, any>
   [key: string]: unknown
@@ -234,7 +282,10 @@ export interface FieldNode {
   addLabel?: string
   removeLabel?: string
   rowLabel?: string
-  component?: FormoControlComponent
+  component?: ComponentRef
+  props?: Record<string, unknown>
+  model?: ControlModel
+  view?: ComponentType<FormoFieldViewProps> | string
   attr: Record<string, any>
   raw: FieldDef
 }

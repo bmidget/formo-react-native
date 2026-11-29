@@ -3,15 +3,17 @@ import { TextInput, StyleSheet, type TextInputProps } from 'react-native'
 import type { FormoFieldHandle } from '../types'
 import { accessibleLabel } from '../core/normalize'
 import { useFormoField } from '../hooks/subscriptions'
-import { useFormoColorScheme } from './FormoContext'
+import { useClaimField, useFieldProp, useFormoColorScheme } from './FormoContext'
 import { formoTestID } from './ids'
 
 export interface FormoInputProps extends Omit<TextInputProps, 'value' | 'onChangeText'> {
-  field: FormoFieldHandle
+  field?: FormoFieldHandle
 }
 
 function FormoInputView({ field: handle, style, placeholderTextColor, ...rest }: FormoInputProps) {
-  const field = useFormoField(handle)
+  const resolved = useFieldProp(handle)
+  useClaimField(resolved.path, !!handle)
+  const field = useFormoField(resolved)
   const { node } = field
   const dark = useFormoColorScheme() === 'dark'
 

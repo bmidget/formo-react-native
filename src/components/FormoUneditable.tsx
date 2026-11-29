@@ -4,12 +4,12 @@ import type { FormoFieldHandle } from '../types'
 import { useFormoField } from '../hooks/subscriptions'
 import { uiStrings } from '../core/messages'
 import { displayValue } from '../core/options'
-import { useFormoColorScheme } from './FormoContext'
+import { useFieldProp, useFormoColorScheme } from './FormoContext'
 import { palette } from './palette'
 import { formoTestID } from './ids'
 
 export interface FormoUneditableProps {
-  field: FormoFieldHandle
+  field?: FormoFieldHandle
   style?: StyleProp<TextStyle>
 }
 
@@ -24,7 +24,7 @@ export function readOnlyText(field: FormoFieldHandle): string {
  * Custom components can replace it with their own static `readOnly` component.
  */
 function FormoUneditableView({ field: handle, style }: FormoUneditableProps) {
-  const field = useFormoField(handle)
+  const field = useFormoField(useFieldProp(handle))
   const colors = palette[useFormoColorScheme()]
   return <Text testID={formoTestID(field)} style={[styles.text, { color: colors.text }, style]}>{readOnlyText(field)}</Text>
 }

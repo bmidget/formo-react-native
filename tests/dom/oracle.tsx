@@ -282,7 +282,7 @@ function expectedDom(form: FormoController, surface: (typeof SURFACES)[number]):
         // A custom component: its own view, its own read-only view, or the default read-only view
         const text = displayValue(node, value) || uiStrings.empty
         if (handle.editable) out.set(id, (el) => expect(el.textContent).toMatch(new RegExp(`^[a-z]+:${escapeRe(JSON.stringify(value) ?? 'undefined')}$`)))
-        else if (node.component.readOnly) out.set(id, (el) => expect(el.textContent).toBe(`readonly:${text}`))
+        else if (typeof node.component === 'function' && node.component.readOnly) out.set(id, (el) => expect(el.textContent).toBe(`readonly:${text}`))
         else out.set(id, (el) => expect(el.textContent).toBe(text))
       } else if (!handle.editable) {
         out.set(id, (el) => expect(el.textContent).toBe(displayValue(node, value) || uiStrings.empty))

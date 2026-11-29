@@ -5,12 +5,12 @@ import { accessibleLabel } from '../core/normalize'
 import { useFormoField } from '../hooks/subscriptions'
 import { uiStrings } from '../core/messages'
 import { interpolate } from '../core/utils'
-import { useFormoColorScheme } from './FormoContext'
+import { useFieldProp, useFormoColorScheme } from './FormoContext'
 import { palette } from './palette'
 import { formoTestID } from './ids'
 
 export interface FormoChecklistProps {
-  field: FormoFieldHandle
+  field?: FormoFieldHandle
   style?: StyleProp<ViewStyle>
 }
 
@@ -21,7 +21,7 @@ export interface FormoChecklistProps {
  * Renders nothing for other fields.
  */
 function FormoChecklistView({ field: handle, style }: FormoChecklistProps) {
-  const field = useFormoField(handle)
+  const field = useFormoField(useFieldProp(handle))
   const colors = palette[useFormoColorScheme()]
   if (field.errorDisplay !== 'checklist' || !field.checklist.length) return null
 

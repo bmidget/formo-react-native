@@ -1,9 +1,24 @@
-import React from 'react'
+import React, { useMemo, useRef } from 'react'
 import { StyleSheet, Text, useColorScheme, View, type ViewProps } from 'react-native'
-import type { FormoConfig, FormoController, FormoDefinition } from '../types'
+import type {
+  ComponentRef,
+  FormoConfig,
+  FormoController,
+  FormoDefinition,
+  FormoFieldHandle,
+  FormoFieldSlots,
+  FormoViews,
+} from '../types'
 import { useFormo, type UseFormoOptions } from '../hooks/useFormo'
 import { useFormoFields, useFormoState } from '../hooks/subscriptions'
-import { FormoColorSchemeContext, FormoContext, useFormoColorScheme } from './FormoContext'
+import {
+  FormoClaimedContext,
+  FormoColorSchemeContext,
+  FormoContext,
+  FormoOptionsContext,
+  useFormoColorScheme,
+  useFormoOptions,
+} from './FormoContext'
 import { FormoFieldList } from './FormoGroup'
 import { palette } from './palette'
 
@@ -15,6 +30,12 @@ export interface FormoFormProps extends ViewProps {
    * With a controller, pass them to `useFormo(def, { config })` instead.
    */
   config?: FormoConfig
+  /** Override controls (`input`, `input|email`, `switch`, or named components) for this form */
+  components?: Record<string, ComponentRef>
+  /** Override view components (`field`, `label`, `help`, `checklist`, `errors`) for this form */
+  views?: FormoViews
+  /** Per-field or per-region slots (`{ 'price.input': ..., email: (field) => ... }`) */
+  slots?: Record<string, FormoFieldSlots | ((field: FormoFieldHandle) => React.ReactNode)>
   colorScheme?: 'light' | 'dark'
   children?: React.ReactNode
 }
@@ -26,7 +47,6 @@ function isController(value: FormoDefinition | FormoController): value is FormoC
 /** The form's own error (`errors['']`), then every field, subform and blueprint — or your children */
 function FormoFormBody({ form, children }: { form: FormoController; children?: React.ReactNode }) {
   const colors = palette[useFormoColorScheme()]
-  // Subscribed to the form's own error and its top-level structure — never to values
   const formError = useFormoState(form, (s) => s.errors[''])
   const fields = useFormoFields(form)
   return (
@@ -41,34 +61,130 @@ function FormoFormBody({ form, children }: { form: FormoController; children?: R
   )
 }
 
+function FormoFormProviders({
+  controller,
+  components,
+  views,
+  slots,
+  children,
+  ...rest
+}: {
+  controller: FormoController
+  components?: Record<string, ComponentRef>
+  views?: FormoViews
+  slots?: Record<string, FormoFieldSlots | ((field: FormoFieldHandle) => React.ReactNode)>
+  children?: React.ReactNode
+} & ViewProps) {
+  const parentOptions = useFormoOptions()
+  const mergedOptions = useMemo(
+    () => ({
+      components: { ...parentOptions.components, ...components },
+      views: { ...parentOptions.views, ...views },
+      slots: { ...parentOptions.slots, ...slots },
+    }),
+    [parentOptions, components, views, slots],
+  )
+
+  const trackerRef = useRef<{
+    claimed: Set<string>
+    version: number
+    listeners: Set<() => void>
+    claim: (path: string) => () => void
+    subscribe: (listener: () => void) => () => void
+    getSnapshot: () => number
+  } | null>(null)
+  if (!trackerRef.current) {
+    const claimed = new Set<string>()
+    const listeners = new Set<() => void>()
+    let version = 0
+    const notify = () => {
+      version++
+      for (const l of listeners) l()
+    }
+    trackerRef.current = {
+      claimed,
+      version,
+      listeners,
+      claim: (path: string) => {
+        if (!claimed.has(path)) {
+          claimed.add(path)
+          notify()
+        }
+        return () => {
+          if (claimed.delete(path)) notify()
+        }
+      },
+      subscribe: (listener: () => void) => {
+        listeners.add(listener)
+        return () => listeners.delete(listener)
+      },
+      getSnapshot: () => version,
+    }
+  }
+  const claimedCtx = trackerRef.current
+
+  return (
+    <FormoOptionsContext.Provider value={mergedOptions}>
+      <FormoClaimedContext.Provider value={claimedCtx}>
+        <FormoContext.Provider value={controller}>
+          <View {...rest}>
+            <FormoFormBody form={controller}>{children}</FormoFormBody>
+          </View>
+        </FormoContext.Provider>
+      </FormoClaimedContext.Provider>
+    </FormoOptionsContext.Provider>
+  )
+}
+
 function FormoFormWithDef({
   definition,
   options,
+  components,
+  views,
+  slots,
   children,
   ...rest
 }: {
   definition: FormoDefinition
   options?: UseFormoOptions
+  components?: Record<string, ComponentRef>
+  views?: FormoViews
+  slots?: Record<string, FormoFieldSlots | ((field: FormoFieldHandle) => React.ReactNode)>
   children?: React.ReactNode
 } & ViewProps) {
   const controller = useFormo(definition, options)
   return (
-    <FormoContext.Provider value={controller}>
-      <View {...rest}>
-        <FormoFormBody form={controller}>{children}</FormoFormBody>
-      </View>
-    </FormoContext.Provider>
+    <FormoFormProviders controller={controller} components={components} views={views} slots={slots} {...rest}>
+      {children}
+    </FormoFormProviders>
   )
 }
 
-export function FormoForm({ form, options, config, colorScheme, children, ...rest }: FormoFormProps) {
+export function FormoForm({
+  form,
+  options,
+  config,
+  components,
+  views,
+  slots,
+  colorScheme,
+  children,
+  ...rest
+}: FormoFormProps) {
   const systemScheme = useColorScheme()
   const scheme = colorScheme ?? (systemScheme === 'dark' ? 'dark' : 'light')
 
   if (!isController(form)) {
     return (
       <FormoColorSchemeContext.Provider value={scheme}>
-        <FormoFormWithDef definition={form} options={config ? { ...options, config: { ...config, ...options?.config } } : options} {...rest}>
+        <FormoFormWithDef
+          definition={form}
+          options={config ? { ...options, config: { ...config, ...options?.config } } : options}
+          components={components}
+          views={views}
+          slots={slots}
+          {...rest}
+        >
           {children}
         </FormoFormWithDef>
       </FormoColorSchemeContext.Provider>
@@ -77,11 +193,9 @@ export function FormoForm({ form, options, config, colorScheme, children, ...res
 
   return (
     <FormoColorSchemeContext.Provider value={scheme}>
-      <FormoContext.Provider value={form}>
-        <View {...rest}>
-          <FormoFormBody form={form}>{children}</FormoFormBody>
-        </View>
-      </FormoContext.Provider>
+      <FormoFormProviders controller={form} components={components} views={views} slots={slots} {...rest}>
+        {children}
+      </FormoFormProviders>
     </FormoColorSchemeContext.Provider>
   )
 }

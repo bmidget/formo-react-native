@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native'
 import type { FormoFieldHandle } from '../types'
 import { useFormoField } from '../hooks/subscriptions'
 import { visibleError } from '../core/fields'
-import { useFormoColorScheme } from './FormoContext'
+import { useFieldProp, useFormoColorScheme } from './FormoContext'
 import { formoTestID } from './ids'
 
 /**
@@ -11,8 +11,8 @@ import { formoTestID } from './ids'
  * (`errorDisplay: 'all'`), and for checklists only what the list doesn't
  * already show (ex: required).
  */
-function FormoErrorsView({ field: handle }: { field: FormoFieldHandle }) {
-  const field = useFormoField(handle)
+function FormoErrorsView({ field: handle }: { field?: FormoFieldHandle }) {
+  const field = useFormoField(useFieldProp(handle))
   const dark = useFormoColorScheme() === 'dark'
   if (field.errorDisplay === 'all' && field.errors.length > 1) {
     return (
