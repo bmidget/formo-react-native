@@ -10,7 +10,7 @@ const { isDark } = useData()
 const tab = ref<'preview' | 'code'>('preview')
 const mountEl = ref<HTMLElement | null>(null)
 
-const modules = import.meta.glob('../../../playground/examples/*.tsx')
+const modules = import.meta.glob('../../../../playground/examples/*.tsx')
 
 const entry = computed(() => {
   const key = props.name.endsWith('.tsx') ? props.name : `${props.name}.tsx`
@@ -24,7 +24,7 @@ let stopAutofill: (() => void) | undefined
 
 async function renderDemo() {
   if (!mountEl.value || !entry.value) return
-  const path = `../../../playground/examples/${entry.value.file}`
+  const path = `../../../../playground/examples/${entry.value.file}`
   const loader = modules[path]
   if (!loader) return
 
